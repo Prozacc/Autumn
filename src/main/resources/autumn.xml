@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans>
+    <bean id="orderService" class="com.demo.service.impl.OrderServiceImpl"/>
+
+    <bean id="userService" class="com.demo.service.impl.UserServiceImpl">
+        <property name="order" ref="orderService"/>
+        <property name="username" value="yyc"/>
+    </bean>
+</beans>

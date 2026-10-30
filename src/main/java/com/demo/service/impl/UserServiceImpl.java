@@ -2,10 +2,14 @@ package com.demo.service.impl;
 
 import com.demo.service.OrderService;
 import com.demo.service.UserService;
+import org.autumnframework.beans.factory.annotation.Autowired;
+import org.autumnframework.stereotype.Component;
 
+@Component
 public class UserServiceImpl implements UserService {
 
-    private OrderService order;
+    @Autowired
+    public OrderService order;
 
     public UserServiceImpl(){}
 

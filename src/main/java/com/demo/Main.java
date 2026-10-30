@@ -1,33 +1,18 @@
 package com.demo;
 
-import com.demo.service.UserService;
-import org.autumnframework.beans.factory.config.BeanDefinition;
-import org.autumnframework.beans.factory.config.PropertyValue;
+import com.demo.service.impl.UserServiceImpl;
 import org.autumnframework.context.ApplicationContext;
 
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.net.URISyntaxException;
 
 public class Main {
-    public static void main(String[] args) throws ClassNotFoundException, NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException, NoSuchFieldException {
+    public static void main(String[] args) throws ClassNotFoundException, NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException, NoSuchFieldException, IOException, URISyntaxException {
 
-        ApplicationContext applicationContext = new ApplicationContext();
-        BeanDefinition userBeanDefinition = new BeanDefinition();
-        Class<?> userServiceImplClass = Class.forName("com.demo.service.impl.UserServiceImpl");
-        userBeanDefinition.setBeanClass(userServiceImplClass);
+        ApplicationContext applicationContext = new ApplicationContext("com.demo");
 
-        BeanDefinition orderBeanDefinition = new BeanDefinition();
-        Class<?> orderServiceImplClass = Class.forName("com.demo.service.impl.OrderServiceImpl");
-        orderBeanDefinition.setBeanClass(orderServiceImplClass);
-
-        userBeanDefinition.addPropertyValue(new PropertyValue("order", "OrderService", true));
-        orderBeanDefinition.addPropertyValue(new PropertyValue("userService", "UserService", true));
-
-        applicationContext.register("userService", userBeanDefinition);
-        applicationContext.register("order", orderBeanDefinition);
-
-
-        UserService userService = (UserService) applicationContext.getBean("userService");
-
-        System.out.println(userService.order());
+        UserServiceImpl userService = (UserServiceImpl) applicationContext.getBean("userServiceImpl");
+        System.out.println(userService.getUser());
     }
 }

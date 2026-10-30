@@ -1,11 +1,15 @@
 package org.autumnframework.context;
 
+import org.autumnframework.beans.factory.annotation.Autowired;
 import org.autumnframework.beans.factory.config.BeanDefinition;
-import org.autumnframework.beans.factory.config.PropertyValue;
-
+import org.autumnframework.context.annotation.ClassPathBeanDefinitionScanner;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.net.URISyntaxException;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ApplicationContext {
@@ -14,8 +18,11 @@ public class ApplicationContext {
      */
     public final Map<String, Object> singletonObject = new HashMap<>();
     public final Map<String, Object> earlySingletonObjects = new HashMap<>();
-    public final Map<String, BeanDefinition> registry = new HashMap<>();
+    public final Map<String, BeanDefinition> registry = new LinkedHashMap<>();
 
+    public ApplicationContext(String basePackage) throws IOException, URISyntaxException {
+        new ClassPathBeanDefinitionScanner(registry).doScan(basePackage);
+    }
     /**
      * 登记对象，
      * @param beanName
@@ -58,6 +65,23 @@ public class ApplicationContext {
         return bean;
     }
 
+    public <T> T getBean(Class<T> type) throws IllegalAccessException, NoSuchFieldException, InvocationTargetException, NoSuchMethodException, InstantiationException {
+        List<String> candidates = registry.entrySet().stream()
+                .filter(e -> type.isAssignableFrom(e.getValue().getBeanClass()))
+                .map(Map.Entry::getKey)
+                .toList();
+        if (candidates.isEmpty()) {
+            throw new IllegalStateException("没有" + type.getName() + "类型的 bean，已注册：" + registry.keySet());
+        }
+
+        if (candidates.size() > 1) {
+            throw new IllegalStateException("类型" + type.getName() + "有多个候选值" + candidates);
+        }
+
+//        System.out.println(candidates);
+        return (T) getBean(candidates.get(0));  // 转调按名字取
+    }
+
     /**
      * 实例化， 赋值，放入容器
      * @param bd
@@ -71,24 +95,22 @@ public class ApplicationContext {
     public Object doCreateBean(String beanName, BeanDefinition bd) throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException, NoSuchFieldException {
         // 1. 通过反射实例化对象
         Object bean = bd.getBeanClass().getDeclaredConstructor().newInstance();
+        System.out.println("bean:" + bean);
+        System.out.println("bean.DeclaredFields: " + bean.getClass().getDeclaredFields());
         // 2. 放进二级缓存
         earlySingletonObjects.put(beanName, bean);
         // 2. 给实例化对象依次赋值
-        for (PropertyValue pv : bd.getPropertyValues()) {
-            // 反射拿到成员对象
-            Field declaredField = bean.getClass().getDeclaredField(pv.getName());
-
-            declaredField.setAccessible(true);
-
-            Object value = pv.getValue();
-            // 如果 ref 是 true，说明是类成员对象
-            if (pv.getRef()) {
-                value = getBean(pv.getName());
-                System.out.println("注入字段：" + pv.getName() + "<-bean " + pv.getValue() + "(实际类型" + value.getClass().getSimpleName() + ")");
+        for (Field field : bean.getClass().getDeclaredFields()) {
+            System.out.println("field:" + field);
+            if (!field.isAnnotationPresent(Autowired.class)) {
+                continue;
             }
-            // 赋值
-            declaredField.set(bean, value);
+            Object dep = getBean(field.getType());
+            System.out.println(field.getType());
+            System.out.println("dep:" + dep);
+            field.set(bean, dep);
         }
+
         // 清除二级缓存
         earlySingletonObjects.remove(beanName);
         // 转正
