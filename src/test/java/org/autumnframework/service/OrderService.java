@@ -1,7 +1,6 @@
-package com.demo.service;
+package org.autumnframework.service;
 
 public interface OrderService {
 
     String order();
-
 }

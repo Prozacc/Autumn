@@ -15,12 +15,10 @@ public class BeanDefinition {
 
     private List<PropertyValue> propertyValues = new ArrayList<>();
 
-
     public BeanDefinition() {}
 
     public BeanDefinition(Class<?> aClass) {
     }
-
 
     public void setBeanClass(Class<?> beanClass) {
         this.beanClass = beanClass;

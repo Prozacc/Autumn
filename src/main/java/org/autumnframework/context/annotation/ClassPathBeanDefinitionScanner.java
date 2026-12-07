@@ -1,5 +1,6 @@
 package org.autumnframework.context.annotation;
 
+import org.autumnframework.beans.factory.BeanCreationException;
 import org.autumnframework.beans.factory.annotation.ClassPathScanner;
 import org.autumnframework.beans.factory.config.BeanDefinition;
 import org.autumnframework.stereotype.Component;
@@ -19,7 +20,7 @@ public class ClassPathBeanDefinitionScanner {
         this.registry = registry;
     }
 
-    public void doScan(String basePackage) throws IOException, URISyntaxException {
+    public void doScan(String basePackage, String scope) throws IOException, URISyntaxException {
         Set<Class<?>> classes = ClassPathScanner.scan(basePackage);
         for (Class<?> aClass : classes) {
             // 把类名首字母变成小写，生成默认beanName
@@ -34,10 +35,11 @@ public class ClassPathBeanDefinitionScanner {
             }
             // 如果已经实例化了，跳过
             if (registry.containsKey(beanName)) {
-                throw new IllegalStateException("bean 名冲突" + beanName + "<-" + aClass.getName());
+                throw new BeanCreationException("beanName冲突", beanName);
             }
             BeanDefinition beanDefinition = new BeanDefinition();
             beanDefinition.setBeanClass(aClass);
+            beanDefinition.setScope(scope);
             registry.put(beanName, beanDefinition);
         }
     }

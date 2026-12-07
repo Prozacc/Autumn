@@ -1,9 +1,12 @@
 package org.autumnframework.beans.factory.annotation;
 
+import org.autumnframework.context.ApplicationContextException;
+
 import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -45,15 +48,14 @@ public class ClassPathScanner {
                         }
                         // 类加载器真正加载
                         classes.add(Class.forName(fqcn, false, cl));
-
                     }
                 }
             }
         } catch (Exception e) {
-            throw new RuntimeException("扫描失败：" + basePackage, e);
+            throw new ApplicationContextException("扫描失败", e);
         }
         if (classes.isEmpty()) {
-            throw new IllegalStateException("包 " + basePackage + " 下没有扫描到任何类，请检查包名与编译输出");
+            throw new ApplicationContextException("没扫描到类");
         }
         return classes;
     }
